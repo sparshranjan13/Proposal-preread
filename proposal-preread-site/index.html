@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proposal Intelligence System — Interactive Pre-read</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --ink: #14213d;
+      --muted: #5d6b82;
+      --line: #dbe3f0;
+      --accent: #1f5eff;
+      --accent-soft: #eef3ff;
+      --shadow: 0 10px 30px rgba(18, 35, 74, 0.08);
+      --radius: 18px;
+      --max: 1240px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 24px; }
+    .hero {
+      background: linear-gradient(135deg, #0f1f45 0%, #1f5eff 100%);
+      color: white;
+      border-radius: 28px;
+      padding: 36px;
+      box-shadow: var(--shadow);
+      margin-top: 12px;
+    }
+    .eyebrow {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.16);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 42px;
+      line-height: 1.08;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 17px;
+      max-width: 880px;
+      color: rgba(255,255,255,0.9);
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(245,247,251,0.86);
+      border-bottom: 1px solid rgba(219,227,240,0.9);
+    }
+    .toolbar-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .toolbar button {
+      border: 1px solid var(--line);
+      background: white;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .toolbar button.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+      margin-top: 24px;
+    }
+    .sidebar {
+      position: sticky;
+      top: 82px;
+      align-self: start;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .sidebar h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+    }
+    .sidebar a {
+      display: block;
+      text-decoration: none;
+      color: var(--muted);
+      padding: 9px 0;
+      font-size: 14px;
+      border-bottom: 1px dashed #edf2fa;
+    }
+    .sidebar a:last-child { border-bottom: none; }
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    details summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    .summary-left {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .num {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #d9e5ff;
+    }
+    summary h2 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      line-height: 1.2;
+    }
+    summary p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .chev {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      transition: transform .2s ease;
+      flex: 0 0 auto;
+      background: white;
+    }
+    details[open] .chev { transform: rotate(180deg); }
+    .body {
+      border-top: 1px solid #eef3fb;
+      padding: 0 24px 24px 76px;
+      color: #223250;
+    }
+    .body h4 {
+      margin: 18px 0 8px;
+      font-size: 17px;
+    }
+    .body h5 {
+      margin: 14px 0 6px;
+      font-size: 15px;
+    }
+    .body p {
+      margin: 10px 0;
+    }
+    .body ul, .body ol {
+      margin: 8px 0 12px 20px;
+    }
+    .body li {
+      margin: 6px 0;
+    }
+    .callout, .example {
+      margin-top: 12px;
+      padding: 14px 16px;
+      background: #f7faff;
+      border: 1px solid #dfeaff;
+      border-radius: 14px;
+    }
+    .callout {
+      border-left: 4px solid var(--accent);
+    }
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .mini-card {
+      border: 1px solid #e6edf7;
+      background: #fbfcff;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .mini-card h4 {
+      margin-top: 0;
+    }
+    .flow-list li {
+      margin-bottom: 8px;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid #e7edf8;
+    }
+    .data-table th, .data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e7edf8;
+      text-align: left;
+      vertical-align: top;
+    }
+    .data-table th {
+      background: #f8fbff;
+    }
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+    footer {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      padding: 28px 0 40px;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: relative; top: auto; }
+      .body { padding: 0 18px 20px; }
+      details summary { padding: 18px; }
+      .problem-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 34px; }
+    }
+    @media print {
+      .toolbar, .sidebar { display: none; }
+      .hero, .card { box-shadow: none; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero" id="top">
+      
+      <h1>Proposal Intelligence System</h1>
+      <p></p>
+    </section>
+  </div>
+
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <button class="primary" onclick="toggleAll(true)">Expand all</button>
+      <button onclick="toggleAll(false)">Collapse all</button>
+      <button onclick="window.scrollTo({top:0, behavior:'smooth'})">Back to top</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="layout">
+      <aside class="sidebar">
+        <h3>Contents</h3>
+        <a href="#overview">Overview</a>
+<a href="#problems">What problems it is solving</a>
+<a href="#flow">Flow of the MVP (End-to-End)</a>
+<a href="#new-opportunity">1. New Opportunity</a>
+<a href="#decision-review">2. Decision Questions Review</a>
+<a href="#mapping">3. Competency &amp; Module Mapping</a>
+<a href="#architecture">4. Architecture Builder</a>
+<a href="#approach-note">5. Approach Note Draft</a>
+<a href="#score">6. Proposal Strength Score</a>
+<a href="#dashboard">7. Home / Dashboard</a>
+      </aside>
+
+      <main class="content">
+        
+    <details class="card" id="overview" open>
+      <summary>
+        <div class="summary-left">
+          <div class="num">01</div>
+          <div>
+            <h2>Overview</h2>
+            <p></p>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="body">
+        
+        <p>The Proposal Intelligence System is an AI-assisted decision and design tool for Executive Education proposals. It creates a repeatable, logic-driven proposal workflow.</p>
+        <p>It helps convert raw client requests into structured programme proposals to ensure:</p>
+        <ul>
+          <li>clarity before design</li>
+          <li>logic in design</li>
+          <li>strength before submission</li>
+        </ul>
+        
+      </div>
+    </details>
+    
+
+    <details class="card" id="problems" open>
+      <summary>
+        <div class="summary-left">
+          <div class="num">02</div>
+          <div>
+            <h2>What problems it is solving</h2>
+            <p></p>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="body">
+        
+        <div class="problem-grid">
+          <div class="mini-card">
+            <h4>1. Poor pre-design clarity</h4>
+            <p><strong>Problem:</strong></p>
+            <ul>
+              <li>Budget not understood</li>
+              <li>Wrong stakeholder identified</li>
+              <li>Client problem vaguely defined</li>
+            </ul>
+            <p><strong>Impact:</strong><br>Misaligned programme design<br>High rejection risk</p>
+          </div>
+          <div class="mini-card">
+            <h4>2. Inconsistent programme design</h4>
+            <p><strong>Problem:</strong></p>
+            <ul>
+              <li>Modules selected based on intuition</li>
+              <li>No structured learning progression</li>
+              <li>Weak pedagogical flow</li>
+            </ul>
+            <p><strong>Impact:</strong><br>Poor learner experience<br>Reduced perceived value</p>
+          </div>
+          <div class="mini-card">
+            <h4>3. Weak linkage between problem → solution</h4>
+            <p><strong>Problem:</strong></p>
+            <ul>
+              <li>No clear mapping from client need to competencies to modules</li>
+            </ul>
+            <p><strong>Impact:</strong><br>Generic proposals<br>Low differentiation</p>
+          </div>
+          <div class="mini-card">
+            <h4>4. Late discovery of proposal weaknesses</h4>
+            <p><strong>Problem:</strong></p>
+            <ul>
+              <li>Issues identified only after submission</li>
+            </ul>
+            <p><strong>Impact:</strong><br>Lost opportunities</p>
+          </div>
+          <div class="mini-card">
+            <h4>5. Lack of standardisation</h4>
+            <p><strong>Problem:</strong></p>
+            <ul>
+              <li>Each proposal depends on individual capability</li>
+            </ul>
+            <p><strong>Impact:</strong><br>Inconsistent quality across proposals</p>
+          </div>
+        </div>
+        
+      </div>
+    </details>
+    
+
+    <details class="card" id="flow" open>
+      <summary>
+        <div class="summary-left">
+          <div class="num">03</div>
+          <div>
+            <h2>Flow of the MVP (End-to-End)</h2>
+            <p></p>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="body">
+        
+        <ol class="flow-list">
+          <li><strong>New Opportunity</strong> — Captures and interprets raw client input into structured data.</li>
+          <li><strong>Decision Questions Review</strong> — Ensures critical pre-design clarity before any solutioning begins.</li>
+          <li><strong>Competency &amp; Module Mapping</strong> — Maps client needs → competencies → relevant modules.</li>
+          <li><strong>Programme Architecture Builder</strong> — Designs a structured learning journey with logical progression and pedagogical flow.</li>
+          <li><strong>Approach Note Draft</strong> — Converts the architecture into a compelling client-facing proposal narrative.</li>
+          <li><strong>Proposal Strength Score</strong> — Evaluates likelihood of success and flags risks before submission.</li>
+          <li><strong>Home / Dashboard</strong> — Provides visibility into all opportunities, their stages, and risk levels.</li>
+        </ol>
+        
+      </div>
+    </details>
+    
+
+    <details class="card" id="new-opportunity" >
+      <summary>
+        <div class="summary-left">
+          <div class="num">04</div>
+          <div>
+            <h2>1. New Opportunity</h2>
+            <p>Captures and structures a new client request into decision-ready inputs.</p>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="body">
+        
+        <h4>What this layer does</h4>
+        <p>Captures and structures a new client request into decision-ready inputs. It interprets and diagnoses the opportunity.</p>
+        <div class="callout">Think of it as: Turning raw input into structured intelligence for decision-making.</div>
+
+        <h4>Step 1: Input capture</h4>
+        <p><strong>Mandatory:</strong></p>
+        <ul>
+          <li>Client request (email / brief)</li>
+        </ul>
+        <p><strong>Optional:</strong></p>
+        <ul>
+          <li>Meeting notes</li>
+          <li>Additional context</li>
+        </ul>
+
+        <h4>Step 2: AI interpretation (core intelligence layer)</h4>
+        <p>The system converts unstructured input into structured signals that drive all downstream logic.</p>
+
+        <h5>A. Core interpretation</h5>
+        <p>Extracts:</p>
+        <ul>
+          <li>Business objective</li>
+          <li>Target audience</li>
+          <li>Intervention type (capability vs transformation)</li>
+        </ul>
+        <div class="example">
+          <strong>Example</strong><br>
+          Input: “We want to prepare our leaders for digital transformation”<br>
+          Output: Objective → Digital transformation capability | Audience → Mid-senior leaders | Type → Capability building
+        </div>
+
+        <h5>B. Decision-quality signals (critical addition)</h5>
+        <p>This is where the system becomes strategic, not just descriptive.</p>
+
+        <h5>1. Budget clarity</h5>
+        <ul>
+          <li>Low → No range or vague language</li>
+          <li>Medium → Indicative but not firm</li>
+          <li>High → Clear constraints or approved budget</li>
+        </ul>
+        <p>Drives: programme length and design complexity.</p>
+
+        <h5>2. Access to decision-maker</h5>
+        <ul>
+          <li>Direct → Speaking to actual sponsor</li>
+          <li>Indirect → Through L&amp;D / intermediary</li>
+          <li>Unknown → Not identified</li>
+        </ul>
+        <p>Drives: alignment confidence and approval likelihood.</p>
+
+        <h5>3. L&amp;D understanding of business problem</h5>
+        <ul>
+          <li>High → Clear articulation of business problem</li>
+          <li>Medium → Partial clarity</li>
+          <li>Low → Generic training ask</li>
+        </ul>
+        <p>Drives: risk of misinterpretation and need for deeper probing.</p>
+
+        <h5>4. Programme intent clarity</h5>
+        <ul>
+          <li>Capability building</li>
+          <li>Transformation</li>
+          <li>Mixed</li>
+          <li>Unclear</li>
+        </ul>
+        <p>Directly impacts architecture logic.</p>
+
+        <h4>Step 3: Store structured data</h4>
+        <p>All interpreted signals are stored in <strong>input_tags</strong> (structured JSON) and the opportunity record. This becomes the single source of truth for all later steps.</p>
+
+        <h4>Why this matters</h4>
+        <p>Without this layer, raw email goes directly to design and hidden risks remain ignored.</p>
+        <div class="example">
+          <strong>Example</strong><br>
+          Budget unclear → 10-day programme designed → client wanted 3-day
+        </div>
+        <p>With this layer, the system can detect:</p>
+        <ul>
+          <li>Budget clarity → Low</li>
+          <li>Access → Indirect</li>
+          <li>L&amp;D understanding → Low</li>
+        </ul>
+        <p>It can immediately signal: <strong>High risk of misaligned proposal.</strong></p>
+        
+      
+        <div class="demo-video">
+          <p><strong>Demo snippet</strong></p>
+          <video controls width="100%">
+          <video controls playsinline width="100%"></video>
+            <source src="videos/new-opportunity.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+        </div>
+      </div>
+    </details>
+    
+
+    <details class="card" id="decision-review" >
+      <summary>
+        <div class="summary-left">
+          <div class="num">05</div>
+          <div>
+            <h2>2. Decision Questions Review</h2>
+            <p>Structured thinking before solutioning, guided by AI and owned by the Learning Architect.</p>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="body">
+        
+        <h4>What this layer does</h4>
+        <p>It ensures that the right decisions are made before designing the programme, with the Learning Architect in control.</p>
+        <div class="callout">Think of it as: Structured thinking before solutioning guided by AI, owned by the Learning Architect.</div>
+
+        <h4>Step 1: Generate decision questions (AI-assisted)</h4>
+        <p>The system generates a standardised set of decision questions based on:</p>
+        <ul>
+          <li>client request</li>
+          <li>interpreted signals</li>
+          <li>known proposal risks</li>
+        </ul>
+        <p>Examples:</p>
+        <ul>
+          <li>What is the actual business problem?</li>
+          <li>What is the budget range?</li>
+          <li>Who is the real decision-maker?</li>
+          <li>Is this capability building or transformation?</li>
+        </ul>
+
+        <h4>Step 2: Learning Architect in the loop (core principle)</h4>
+        <p>Each question has:</p>
+        <ul>
+          <li>AI-suggested answer</li>
+          <li>LA-reviewed / edited final answer</li>
+        </ul>
+        <p>The system never auto-finalises decisions.</p>
+
+        <h4>Why this matters</h4>
+        <p>AI can infer, suggest, and structure. But only the Learning Architect can validate context, apply judgement, and interpret nuances.</p>
+        <div class="example">
+          <strong>Example</strong><br>
+          AI suggests: Budget clarity → Medium<br>
+          LA updates: Budget clarity → Low (client hesitant, not committed)<br>
+          This correction changes architecture, programme duration, and proposal strategy.
+        </div>
+
+        <h4>Step 3: Enforce consistency across proposals</h4>
+        <p>Every proposal is forced through the same decision lens.</p>
+        <p>Without this:</p>
+        <ul>
+          <li>One LA checks budget, another does not</li>
+          <li>One considers decision-maker, another ignores it</li>
+          <li>Outcomes vary by individual</li>
+        </ul>
+        <p>With this system, every proposal answers:</p>
+        <ul>
+          <li>budget clarity</li>
+          <li>decision-maker access</li>
+          <li>programme intent</li>
+          <li>problem definition</li>
+        </ul>
+        <p>This creates consistent quality across all proposals.</p>
+
+        <h4>Step 4: Feed into downstream logic</h4>
+        <p>Final LA-approved answers directly influence:</p>
+        <ul>
+          <li>competency mapping</li>
+          <li>module selection</li>
+          <li>architecture design</li>
+          <li>proposal scoring</li>
+        </ul>
+        <div class="demo-video">
+          <p><strong>Demo snippet</strong></p>
+          <video controls preload="metadata" width="100%">
+          <video controls playsinline width="100%"></video>  
+            <source src="videos/decision-questions.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </details>
+    
+
+    <details class="card" id="mapping" >
+      <summary>
+        <div class="summary-left">
+          <div class="num">06</div>
+          <div>
+            <h2>3. Competency &amp; Module Mapping</h2>
+            <p>Maps client needs to competencies and modules using tokenisation and overlap scoring.</p>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="body">
+        
+        <h4>What this layer does</h4>
+        <p>Maps client needs → competencies → modules using text-based matching logic. Instead of manual selection, it uses tokenisation and overlap scoring.</p>
+
+        <h4>Step 1: Convert input into tokens</h4>
+        <p>The system breaks down text into keywords (tokens).</p>
+        <p>Sources:</p>
+        <ul>
+          <li>client request</li>
+          <li>interpreted problem</li>
+          <li>decision answers</li>
+        </ul>
+        <div class="example">
+          <strong>Example</strong><br>
+          Input: “Leaders need better strategic decision making in uncertain environments”<br>
+          Tokenised: ["leaders", "strategic", "decision", "making", "uncertain", "environments"]
+        </div>
+
+        <h4>Step 2: Tokenise competency database</h4>
+        <p>Each competency already has a name and description. The system converts them into tokens as well.</p>
+        <div class="example">
+          <strong>Example</strong><br>
+          Competency: Strategic Decision Making<br>
+          Tokens: ["strategic", "decision", "making"]
+        </div>
+
+        <h4>Step 3: Match using overlap logic</h4>
+        <p><strong>Core logic:</strong> match_score = number of overlapping tokens</p>
+        <div class="example">
+          <strong>Example</strong><br>
+          Input tokens: ["strategic", "decision", "uncertain"]<br>
+          Competency tokens: ["strategic", "decision", "making"]<br>
+          Overlap: ["strategic", "decision"] → score = 2
+        </div>
+        <p>Higher overlap means higher relevance.</p>
+
+        <h4>Step 4: Rank competencies</h4>
+        <p>Competencies are ranked based on:</p>
+        <ul>
+          <li>token overlap score</li>
+          <li>frequency of matching</li>
+          <li>spread across inputs</li>
+        </ul>
+
+        <h4>Step 5: Map modules to competencies</h4>
+        <p>Each module is pre-tagged with competencies.</p>
+        <p><strong>Logic:</strong> If module competencies ∩ selected competencies ≠ empty, the module is relevant.</p>
+
+        <h4>Step 6: Score modules</h4>
+        <p>Modules are ranked based on:</p>
+        <ul>
+          <li>number of matching competencies</li>
+          <li>strength of match (overlap score)</li>
+          <li>diversity (avoid repetition)</li>
+        </ul>
+        <div class="example">
+          <strong>Example</strong><br>
+          Competency: Strategic Thinking<br>
+          Module A → matches 2 tokens → score 0.8<br>
+          Module B → matches 1 token → score 0.5<br>
+          Module A ranked higher
+        </div>
+
+        <h4>Step 7: Final output</h4>
+        <p>System returns:</p>
+        <ul>
+          <li>recommended modules</li>
+          <li>scores</li>
+          <li>linked competencies</li>
+        </ul>
+
+        <h4>Why this logic is powerful</h4>
+        <p>Without this, module selection is subjective and depends on individual experience. With this, matching becomes systematic, explainable, and repeatable.</p>
+        <div class="demo-video">
+          <p><strong>Demo snippet</strong></p>
+          <video controls preload="metadata" width="100%">
+          <video controls playsinline width="100%"></video>   
+            <source src="videos/competency-mapping.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </details>
+    
+
+    <details class="card" id="architecture" >
+      <summary>
+        <div class="summary-left">
+          <div class="num">07</div>
+          <div>
+            <h2>4. Architecture Builder</h2>
+            <p>Converts recommended modules into a structured learning journey with pedagogical progression.</p>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="body">
+        
+        <h4>1. What this layer does</h4>
+        <p>It converts a list of recommended modules into a structured learning journey. It ensures logical progression, pedagogical flow, balanced phases, and a strong opening and closing.</p>
+
+        <h4>2. Step 1: Identify the type of programme</h4>
+        <p>The system first determines whether this is a leadership capability-building journey or a business transformation programme by reading the client objective, intervention type, decision answers, and raw request.</p>
+        <div class="example">
+          <strong>Example</strong><br>
+          “Build CXO leadership capability” → Leader capability journey<br>
+          “Transform organisation to digital-first” → Business transformation journey
+        </div>
+
+        <h4>3. Step 2: Understand each module</h4>
+        <p>Each module is tagged on three dimensions:</p>
+        <h5>A. Theme bucket</h5>
+        <ul>
+          <li>Enterprise &amp; Strategy</li>
+          <li>Future readiness</li>
+          <li>Functional</li>
+          <li>Executive presence</li>
+          <li>Action learning</li>
+        </ul>
+
+        <h5>B. Progression role</h5>
+        <ul>
+          <li>Mindset elevation</li>
+          <li>Perspective expansion</li>
+          <li>Judgment building</li>
+          <li>Leadership range</li>
+          <li>Personal leadership</li>
+          <li>Synthesis</li>
+        </ul>
+
+        <h5>C. Pedagogical role</h5>
+        <ul>
+          <li>Hook</li>
+          <li>Core foundation</li>
+          <li>Contextual foundation</li>
+          <li>Intermediate application</li>
+          <li>Advanced capability</li>
+          <li>Synthesis</li>
+        </ul>
+
+        <div class="example">
+          <strong>Example</strong><br>
+          Module: Strategic Thinking<br>
+          Theme → Strategy<br>
+          Progression role → Judgment building<br>
+          Pedagogical role → Core foundation
+        </div>
+
+        <h4>4. Step 3: Build phases</h4>
+        <p>Modules are grouped based on progression roles, ordered into phases, sorted inside phases by learning depth, and limited by max modules and max duration per phase.</p>
+        <div class="example">
+          <strong>Example</strong><br>
+          Instead of: Strategy → AI → Storytelling → Analytics<br>
+          The system builds:<br>
+          Phase 1 → Strategy foundation<br>
+          Phase 2 → Market + digital exposure<br>
+          Phase 3 → Thinking frameworks<br>
+          Phase 4 → Application in org<br>
+          Phase 5 → Execution + influence
+        </div>
+
+        <h4>5. Step 4: Apply dependency logic</h4>
+        <p>Some things must come before others. The system checks whether foundational concepts come before advanced ones.</p>
+        <div class="example">
+          <strong>Example</strong><br>
+          Wrong: AI in Phase 2, Data analytics in Phase 4<br>
+          System flags: Pedagogical dependency issue detected
+        </div>
+
+        <h4>6. Step 5: Auto-fix architecture</h4>
+        <h5>A. Fix weak final phase</h5>
+        <p>Final phase must have enough duration, at least two modules, and strong synthesis. If weak, the system pulls an appropriate module from a previous phase.</p>
+
+        <h5>B. Fix thin phases</h5>
+        <p>If a phase is too small, the system can pull a module from a previous phase.</p>
+
+        <h5>C. Merge weak phases</h5>
+        <p>If a phase is too short or has only one module, it can be merged with an adjacent phase.</p>
+
+        <h5>D. Correct wrong phase labels</h5>
+        <p>If a phase label does not fit the actual module nature, it is renamed.</p>
+        <div class="example">
+          <strong>Example</strong><br>
+          “Judgment under complexity” but modules are structured thinking → renamed to “Structured Strategic Thinking”
+        </div>
+
+        <h4>7. Step 6: Validate architecture quality</h4>
+        <p>System checks:</p>
+        <ul>
+          <li>strong start and strong end logic</li>
+          <li>whether any phase is too thin</li>
+          <li>whether progression is logical</li>
+          <li>whether conceptual order is correct</li>
+          <li>whether final phase is strong enough</li>
+        </ul>
+
+        <h4>8. Final output</h4>
+        <p>System gives:</p>
+        <ul>
+          <li>phases with themes</li>
+          <li>modules inside each phase</li>
+          <li>duration</li>
+          <li>auto-fix actions</li>
+          <li>architecture warnings</li>
+        </ul>
+        <div class="demo-video">
+          <p><strong>Demo snippet</strong></p>
+          <video controls preload="metadata" width="100%">
+          <video controls playsinline width="100%"></video>  
+            <source src="videos/architecture-builder.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </details>
+    
+
+    <details class="card" id="approach-note" >
+      <summary>
+        <div class="summary-left">
+          <div class="num">08</div>
+          <div>
+            <h2>5. Approach Note Draft</h2>
+            <p>Converts the architecture into a compelling client-facing narrative.</p>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="body">
+        
+        <h4>What this layer does</h4>
+        <p>Generates the proposal narrative from architecture to compelling story.</p>
+
+        <h4>Step 1: Understand inputs</h4>
+        <p>Uses:</p>
+        <ul>
+          <li>interpreted problem</li>
+          <li>competencies</li>
+          <li>architecture</li>
+        </ul>
+
+        <h4>Step 2: Build narrative structure</h4>
+        <p>Typical flow:</p>
+        <ul>
+          <li>Context</li>
+          <li>Challenge</li>
+          <li>Programme objective</li>
+          <li>Learning approach</li>
+          <li>Programme structure</li>
+          <li>Outcomes</li>
+        </ul>
+
+        <h4>Step 3: Apply positioning logic</h4>
+        <p>Ensures:</p>
+        <ul>
+          <li>premium tone</li>
+          <li>differentiation</li>
+          <li>clarity</li>
+        </ul>
+
+        <h4>Step 4: Align with architecture</h4>
+        <p>Narrative reflects phases, progression, and outcomes.</p>
+        <div class="demo-video">
+          <p><strong>Demo snippet</strong></p>
+          <video controls preload="metadata" width="100%">
+          <video controls playsinline width="100%"></video>
+            <source src="videos/approach-note.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </details>
+    
+
+    <details class="card" id="score" >
+      <summary>
+        <div class="summary-left">
+          <div class="num">09</div>
+          <div>
+            <h2>6. Proposal Strength Score</h2>
+            <p>Evaluates likelihood of success before submission, including penalty-based risk reduction.</p>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="body">
+        
+        <h4>What this layer does</h4>
+        <p>It evaluates how likely the proposal is to succeed before submission, detects hidden risks, penalises weak inputs, and prevents false confidence.</p>
+
+        <h4>Step 1: Break evaluation into 3 dimensions</h4>
+        <h5>A. Pre-design quality</h5>
+        <ul>
+          <li>Is the problem clearly understood?</li>
+          <li>Is budget clarity available?</li>
+          <li>Are decision-makers identified?</li>
+          <li>Is client intent correctly interpreted?</li>
+        </ul>
+
+        <h5>B. Design quality</h5>
+        <ul>
+          <li>Is progression logical?</li>
+          <li>Are modules aligned to competencies?</li>
+          <li>Is learning flow pedagogically sound?</li>
+        </ul>
+
+        <h5>C. Positioning quality</h5>
+        <ul>
+          <li>Is the narrative sharp and relevant?</li>
+          <li>Is differentiation clear versus competitors?</li>
+          <li>Does it feel premium?</li>
+        </ul>
+
+        <h4>Step 2: Base scoring logic</h4>
+        <p>Each dimension gets a score between 0 and 1.</p>
+        <div class="example"><strong>Formula</strong><br>final_score = weighted average of pre_design + design + positioning</div>
+
+        <h4>Step 3: Penalty logic</h4>
+        <p>Even if design is strong, score can be reduced if risks exist.</p>
+        <table class="data-table">
+          <tr><th>Penalty trigger</th><th>Why it matters</th></tr>
+          <tr><td>Budget unclear</td><td>Over-design → client rejection</td></tr>
+          <tr><td>Decision-maker unclear</td><td>Wrong stakeholder alignment</td></tr>
+          <tr><td>Weak differentiation</td><td>Loses to competitors</td></tr>
+          <tr><td>Misaligned programme intent</td><td>Wrong solution altogether</td></tr>
+        </table>
+        <p><strong>How penalty works:</strong> final_score = base_score – penalty_adjustment</p>
+        <p>Penalty reduces confidence where real-world failure risk exists.</p>
+
+        <div class="example">
+          <strong>Example</strong><br>
+          Strong architecture, good narrative, but budget unclear and differentiation weak.<br><br>
+          pre_design = 0.49<br>
+          design = 0.82<br>
+          positioning = 0.72<br><br>
+          base_score ≈ 0.74<br>
+          penalty ≈ -0.09<br>
+          final_score = 0.65 (Medium)
+        </div>
+
+        <p><strong>What this means:</strong></p>
+        <p>Without penalty: “Looks like a strong proposal”</p>
+        <p>With penalty: “This will likely fail because budget is unclear”</p>
+
+        <h4>Step 4: Generate insights</h4>
+        <p>System explains the score through:</p>
+        <ul>
+          <li><strong>Strengths</strong> — what is working well</li>
+          <li><strong>Risk flags</strong> — what may cause rejection</li>
+          <li><strong>Improvement actions</strong> — what to fix immediately</li>
+        </ul>
+
+        <h4>Step 5: Score banding</h4>
+        <table class="data-table">
+          <tr><th>Score</th><th>Meaning</th></tr>
+          <tr><td>High</td><td>Ready to submit</td></tr>
+          <tr><td>Medium</td><td>Needs refinement</td></tr>
+          <tr><td>Low</td><td>High rejection risk</td></tr>
+        </table>
+
+        <p>Without this system, proposals are judged based on feel and hidden risks stay ignored. With this system, proposals are evaluated with logic and penalties so risks surface early and can be fixed before submission.</p>
+        <div class="demo-video">
+          <p><strong>Demo snippet</strong></p>
+          <video controls preload="metadata" width="100%">
+          <video controls playsinline width="100%"></video>
+            <source src="videos/proposal-strength-score.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </details>
+    
+
+    <details class="card" id="dashboard" >
+      <summary>
+        <div class="summary-left">
+          <div class="num">10</div>
+          <div>
+            <h2>7. Home / Dashboard</h2>
+            <p>Provides visibility into all opportunities, stages, and proposal risk levels.</p>
+          </div>
+        </div>
+        <div class="chev">⌄</div>
+      </summary>
+      <div class="body">
+        
+        <h4>What this layer does</h4>
+        <p>Gives a snapshot of all opportunities and their status.</p>
+
+        <h4>Step 1: Track stages</h4>
+        <p>Each opportunity moves through:</p>
+        <ul>
+          <li>Created</li>
+          <li>Interpreted</li>
+          <li>Decision questions</li>
+          <li>Mapping</li>
+          <li>Architecture</li>
+          <li>Proposal</li>
+        </ul>
+
+        <h4>Step 2: Show progress</h4>
+        <p>Displays:</p>
+        <ul>
+          <li>current stage</li>
+          <li>completion status</li>
+        </ul>
+
+        <h4>Step 3: Highlight priorities</h4>
+        <p>Can show:</p>
+        <ul>
+          <li>low-score proposals</li>
+          <li>incomplete stages</li>
+          <li>risks</li>
+        </ul>
+
+        <div class="example">
+          <strong>Example</strong><br>
+          Without dashboard: no visibility, manual tracking<br>
+          With dashboard: “These 3 proposals are at risk, fix before submission”
+        </div>
+        <div class="demo-video">
+          <p><strong>Demo snippet</strong></p>
+          <video controls preload="metadata" width="100%">
+          <video controls playsinline width="100%"></video>
+            <source src="videos/home-dashboard.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </details>
+    
+      </main>
+    </div>
+
+    <footer>Proposal Intelligence System — interactive pre-read</footer>
+  </div>
+
+  <script>
+    function toggleAll(state) {
+      document.querySelectorAll('main details').forEach(el => el.open = state);
+    }
+  </script>
+</body>
+</html>
